@@ -52,6 +52,7 @@ test("what the printer says is on screen in less than 300 ms", async ({ buse, pa
   await buse.trick({ do: "fail", code: 0x03008003 });
   const wait = (await shown) - start;
   info.annotations.push({ type: "measure", description: `shown after ${wait} ms` });
+  console.log(`shown after ${wait} ms`);
   expect(wait).toBeLessThan(300);
 });
 
@@ -83,13 +84,15 @@ test("a model of a million triangles opens and turns", async ({ buse }, info) =>
         requestAnimationFrame(next);
       }),
   );
-  for (let step = 0; step < 60; step++) {
+  // Without a graphics card one move can take a second: turn for as long as frames are counted.
+  let counting = true;
+  void frames.finally(() => (counting = false)).catch(() => undefined);
+  for (let step = 0; counting; step = (step + 1) % 60) {
     await buse.page.mouse.move(box.x + 60 + 4 * step, box.y + 60 + step);
   }
-  info.annotations.push({
-    type: "measure",
-    description: `opened in ${opened} ms, ${(await frames).toFixed(0)} frames per second`,
-  });
+  const measure = `opened in ${opened} ms, ${(await frames).toFixed(1)} frames per second`;
+  info.annotations.push({ type: "measure", description: measure });
+  console.log(measure);
   await buse.page.mouse.up();
   await fs.rm(path);
   expect(opened).toBeLessThan(10_000);
