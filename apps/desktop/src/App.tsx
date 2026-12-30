@@ -194,7 +194,8 @@ function Window({ theme }: { theme: "light" | "dark" }) {
     }
   }, [asked]);
 
-  const running = view.job?.status === "running";
+  // Not before the printer accepted: a refusal is said on the screen that asked.
+  const running = view.job?.status === "running" && view.launch === null;
   const first = useRef(true);
   useEffect(() => {
     if (first.current) first.current = false;

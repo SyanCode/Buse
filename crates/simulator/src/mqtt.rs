@@ -1,6 +1,7 @@
 //! Just enough of an MQTT broker for one client at a time.
 
 use std::io;
+use std::time::Duration;
 
 use serde_json::{Value, json};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
@@ -9,6 +10,8 @@ use tokio::sync::mpsc;
 use crate::{Shared, Stream};
 
 const REFUSED: u32 = 0x0502_4007;
+/// Longer than the application's refresh: what happens before the answer must look right too.
+const REFLECTION: Duration = Duration::from_millis(250);
 
 async fn read_packet(stream: &mut (impl AsyncRead + Unpin)) -> io::Result<(u8, Vec<u8>)> {
     let kind = stream.read_u8().await?;
@@ -94,6 +97,9 @@ pub async fn serve(stream: Stream, shared: &Shared) -> io::Result<()> {
                             let name = String::from_utf8_lossy(body.get(2..topic).unwrap_or_default());
                             shared.note(format!("{name} {text}"));
                             let request: Value = serde_json::from_slice(payload).unwrap_or_default();
+                            if request["print"].is_object() {
+                                tokio::time::sleep(REFLECTION).await;
+                            }
                             for message in answers(&request, shared, &mut known) {
                                 writer.write_all(&publish(serial, &message)).await?;
                             }
