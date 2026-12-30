@@ -285,6 +285,7 @@ export type Failure =
         | { kind: "format"; extension: string };
     }
   | { kind: "refused"; code: string | null }
+  | { kind: "link"; address: string }
   | { kind: "vault" | "camera" | "network" | "storage"; detail: string }
   | {
       kind:
@@ -303,7 +304,8 @@ export const getCatalogue = () => invoke<Catalogue>("catalogue");
 export const getModel = (hash: string) => invoke<ArrayBuffer>("model", { hash });
 export const getPicture = () => invoke<ArrayBuffer>("picture");
 export const getPhoto = (id: number) => invoke<ArrayBuffer>("photo", { id });
-export const getLinks = () => invoke<{ browser: boolean; assistant: string | null }>("links");
+export const getLinks = () => 
+  invoke<{ browser: boolean; extension: string | null; assistant: string | null }>("links");
 export const linkBrowser = (on: boolean) => invoke<void>("link_browser", { on });
 
 export const onView = (use: (view: View) => void) =>
@@ -328,4 +330,7 @@ export async function onDrop(over: (over: boolean) => void, drop: (paths: string
 export const chooseModel = () =>
   open({ filters: [{ name: "STL, 3MF, OBJ", extensions: ["stl", "3mf", "obj"] }] });
 export const chooseProgram = () => open({});
-export { openUrl };
+export const openLink = (address: string) =>
+  openUrl(address).catch(() => {
+    throw { kind: "link", address } satisfies Failure;
+  });

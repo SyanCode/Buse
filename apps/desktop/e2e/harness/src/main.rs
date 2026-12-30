@@ -70,7 +70,13 @@ async fn command(State(harness): Shared, Path(name): Path<String>, body: Bytes) 
             app.photo(id).unwrap_or_default().into_response()
         }
         "links" => {
-            Json(json!({ "browser": false, "assistant": "C:\\Buse\\buse-mcp.exe" })).into_response()
+            let folder = "C:\\Users\\toi\\AppData\\Local\\Buse";
+            Json(json!({
+                "browser": true,
+                "extension": format!("{folder}\\extension"),
+                "assistant": format!("{folder}\\buse-mcp.exe"),
+            }))
+            .into_response()
         }
         _ => StatusCode::NOT_FOUND.into_response(),
     }

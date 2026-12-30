@@ -483,6 +483,8 @@ export const fr = {
     browserOn: "Autoriser le navigateur",
     browserOff: "Ne plus autoriser",
     browserLinked: "Chrome, Edge et Firefox sont autorisés sur cet ordinateur.",
+    extensionSteps:
+      "Dans Chrome ou Edge, ouvre la page des extensions, active son mode développeur, puis choisis « Charger l'extension non empaquetée » et ce dossier :",
     browserFailed: "Le programme qui relie le navigateur est introuvable. Réinstalle Buse.",
     assistant: "Claude",
     assistantAbout:
@@ -603,6 +605,8 @@ export const fr = {
         return "La caméra ne répond pas.";
       case "network":
         return "Pas de réponse d'Internet. Réessaie plus tard.";
+      case "link":
+        return `Aucun navigateur ne s'est ouvert. L'adresse est ${failure.address}`;
       case "storage":
         return "Buse n'arrive pas à écrire sur le disque.";
       case "disabled":

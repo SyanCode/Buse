@@ -481,6 +481,8 @@ export const en: Text = {
     browserOn: "Allow the browser",
     browserOff: "Stop allowing",
     browserLinked: "Chrome, Edge and Firefox are allowed on this computer.",
+    extensionSteps:
+      "In Chrome or Edge, open the page of the extensions, turn on its developer mode, then choose “Load unpacked” and this folder:",
     browserFailed: "The program that links the browser is missing. Install Buse again.",
     assistant: "Claude",
     assistantAbout:
@@ -601,6 +603,8 @@ export const en: Text = {
         return "The camera does not answer.";
       case "network":
         return "No answer from the Internet. Try again later.";
+      case "link":
+        return `No browser opened. The address is ${failure.address}`;
       case "storage":
         return "Buse cannot write to the disk.";
       case "disabled":

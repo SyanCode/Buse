@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getLinks, linkBrowser, openUrl, type Preferences as Values } from "../bridge";
+import { getLinks, linkBrowser, openLink, type Preferences as Values } from "../bridge";
 import { clock, day } from "../format";
 import { useBuse } from "../store";
 import { useSpeech } from "../text";
@@ -82,6 +82,13 @@ export function Preferences() {
             {links?.browser ? t.prefs.browserOff : t.prefs.browserOn}
           </Button>
         </div>
+        {links?.browser && links.extension && (
+          <>
+            <p>{t.prefs.extensionSteps}</p>
+            <pre>{links.extension}</pre>
+            <CopyButton text={links.extension} />
+          </>
+        )}
       </section>
       <section>
         <h3>{t.prefs.assistant}</h3>
@@ -137,7 +144,7 @@ export function Preferences() {
           {newest ? (
             <Button
               kind="main"
-              onClick={() => attempt(openUrl(`${REPOSITORY}/releases/latest`))}
+              onClick={() => attempt(openLink(`${REPOSITORY}/releases/latest`))}
             >
               {t.prefs.openRelease}
             </Button>
@@ -146,7 +153,7 @@ export function Preferences() {
               {t.prefs.checkUpdate}
             </Button>
           )}
-          <Button kind="quiet" onClick={() => attempt(openUrl(REPOSITORY))}>
+          <Button kind="quiet" onClick={() => attempt(openLink(REPOSITORY))}>
             {t.prefs.source}
           </Button>
         </div>

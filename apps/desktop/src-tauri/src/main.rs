@@ -54,8 +54,11 @@ fn photo(app: State<App>, id: i64) -> Response {
 
 /// How the browser and an assistant reach Buse on this computer.
 #[tauri::command]
-fn links(folder: State<Folder>) -> Value {
+fn links(handle: AppHandle, folder: State<Folder>) -> Value {
+    let extension = handle.path().resource_dir().ok();
+    let extension = extension.map(|resources| resources.join("extension"));
     json!({
+        "extension": extension.filter(|folder| folder.is_dir()),
         "browser": browser::is_linked(&folder.0),
         "assistant": browser::helper("buse-mcp"),
     })

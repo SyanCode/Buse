@@ -1,7 +1,7 @@
 // What the menu and the popup share: which files are models, and how they reach Buse.
 
 const HOST = "io.github.syancode.buse";
-export const EXTENSIONS = ["stl", "3mf", "step", "stp", "obj"];
+export const EXTENSIONS = ["stl", "3mf", "obj"];
 
 const ERRORS = {
   not_found: "errorNotFound",

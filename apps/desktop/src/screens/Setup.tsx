@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { chooseProgram, openUrl } from "../bridge";
+import { chooseProgram, openLink } from "../bridge";
 import { megabytes } from "../format";
 import { Icon } from "../icons";
 import { useBuse } from "../store";
@@ -232,7 +232,7 @@ export function Engine() {
           </div>
         </>
       )}
-      <button type="button" className="link" onClick={() => attempt(openUrl(ORCA))}>
+      <button type="button" className="link" onClick={() => attempt(openLink(ORCA))}>
         {t.engine.code}
         <Icon name="link" />
       </button>
