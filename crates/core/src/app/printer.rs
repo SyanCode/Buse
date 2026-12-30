@@ -30,6 +30,8 @@ use crate::store::Table;
 const TICKET_LIFE: Duration = Duration::from_secs(15 * 60);
 /// A picture younger than this is good enough, without opening the camera again.
 const FRESH_PICTURE: i64 = 3_000;
+/// A print the printer never mentions, this long after the start, is not waited for any more.
+const NEVER_TAKEN: i64 = 5 * 60 * 1000;
 const CAMERA_RETRY: Duration = Duration::from_secs(4);
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -308,7 +310,10 @@ impl App {
         else {
             return;
         };
-        let step = job.follow(printer);
+        let mut step = job.follow(printer);
+        if step == Step::Nothing && !job.seen && now() - job.started > NEVER_TAKEN {
+            step = Step::Ended(Status::Unknown);
+        }
         if step == Step::Nothing {
             return;
         }
@@ -618,6 +623,7 @@ impl App {
             workspace: state.workspace.clone(),
             last_layer: 0,
             seen: false,
+            before: None,
             stop_asked: false,
             sticks: None,
             photo: false,
@@ -670,7 +676,11 @@ impl App {
                 return Some(Launch::Changed);
             }
             state.launch = Some(Launch::Starting);
-            Arc::clone(&state.connection.as_ref()?.session)
+            let connection = state.connection.as_ref()?;
+            let printer = connection.update.state.as_ref();
+            job.before = printer.map(|printer| (printer.phase.clone(), printer.job.clone()));
+            job.started = now();
+            Arc::clone(&connection.session)
         };
         self.changed();
         match self.store().put(Table::Prints, None, &job) {

@@ -48,6 +48,9 @@ pub struct Job {
     pub last_layer: u32,
     /// The printer was seen working on it.
     pub seen: bool,
+    /// What the printer said before the start: its phase and the print it named.
+    #[serde(skip)]
+    pub before: Option<(Phase, Option<String>)>,
     pub stop_asked: bool,
     /// `None` until the question about the first layers is due, then whether it was answered.
     pub sticks: Option<bool>,
@@ -89,8 +92,14 @@ impl Job {
                 Step::Nothing
             };
         }
-        // Until the printer takes it, its state is still about the previous print.
-        if !self.seen {
+        // Until the printer takes it, its state is still about the previous print. A failure that
+        // was not there before the start is about this one, even if no work was seen.
+        let failed_at_once = ours
+            && state.phase == Phase::Failed
+            && self.before.as_ref().is_some_and(|(phase, name)| {
+                *phase != Phase::Failed || name.as_deref() != Some(self.title.as_str())
+            });
+        if !self.seen && !failed_at_once {
             return Step::Nothing;
         }
         Step::Ended(match state.phase {
@@ -139,6 +148,7 @@ mod tests {
             workspace: Workspace::default(),
             last_layer: 0,
             seen: false,
+            before: None,
             stop_asked: false,
             sticks: None,
             photo: false,
@@ -178,6 +188,17 @@ mod tests {
         );
         assert_eq!(job.last_layer, 0);
         assert_eq!(job.follow(&old), Step::Ended(Status::Finished));
+    }
+
+    #[test]
+    fn a_failure_right_after_the_start_is_not_missed() {
+        let failed = state(Phase::Failed, "Crochet", 0);
+        let mut job = job();
+        job.before = Some((Phase::Idle, None));
+        assert_eq!(job.clone().follow(&failed), Step::Ended(Status::Failed));
+        // The same failure was already there: it is about the print before.
+        job.before = Some((Phase::Failed, Some("Crochet".into())));
+        assert_eq!(job.follow(&failed), Step::Nothing);
     }
 
     #[test]

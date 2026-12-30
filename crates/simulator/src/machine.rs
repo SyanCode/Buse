@@ -21,6 +21,8 @@ struct Job {
     layers: u32,
     nozzle: f64,
     bed: f64,
+    /// How long the real print would take.
+    minutes: u32,
 }
 
 /// The state of the fake machine.
@@ -151,7 +153,9 @@ impl Machine {
             "nozzle_diameter": self.nozzle_diameter,
             "layer_num": self.layer, "total_layer_num": layers,
             "mc_percent": (self.progress() * 100.0) as u32,
-            "mc_remaining_time": layers.saturating_sub(self.layer),
+            "mc_remaining_time": self.job.as_ref().map_or(0, |job| {
+                (f64::from(job.minutes) * f64::from(1.0 - self.progress())) as u32
+            }),
             "subtask_name": self.job.as_ref().map_or("", |job| &job.title),
             "vt_tray": spool,
             "lights_report": [{ "node": "chamber_light", "mode": if self.light { "on" } else { "off" } }],
@@ -210,8 +214,24 @@ fn read_job(file: &[u8], title: &str) -> Option<Job> {
             line.trim_start_matches([' ', '=', ':']).parse::<f64>().ok()
         })
     };
+    let time = gcode
+        .split("total estimated time: ")
+        .nth(1)?
+        .lines()
+        .next()?;
+    let minutes = time.split(' ').filter_map(|part| {
+        let (amount, unit) = part.split_at_checked(part.len().checked_sub(1)?)?;
+        let amount: u32 = amount.parse().ok()?;
+        Some(match unit {
+            "d" => amount * 24 * 60,
+            "h" => amount * 60,
+            "m" => amount,
+            _ => 0,
+        })
+    });
     Some(Job {
         title: title.to_owned(),
+        minutes: minutes.sum(),
         layers: setting("total layer number")? as u32,
         nozzle: setting("nozzle_temperature")?,
         bed: setting("textured_plate_temp")?,
