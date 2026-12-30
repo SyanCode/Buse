@@ -34,7 +34,8 @@ pub struct Sliced {
     pub supports: bool,
 }
 
-pub(crate) fn hash(content: &[u8]) -> String {
+/// The fingerprint of a file.
+pub fn hash(content: &[u8]) -> String {
     let digest = Sha256::digest(content);
     digest.iter().map(|byte| format!("{byte:02x}")).collect()
 }

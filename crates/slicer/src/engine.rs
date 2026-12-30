@@ -137,16 +137,21 @@ pub async fn install(
     .map_err(unpack_error)?
 }
 
+/// Chooses the cryptography library for HTTPS. Can be called again safely.
+pub fn use_ring() {
+    // Same choice as buse-printer. See docs/decisions.md.
+    #[expect(deprecated)]
+    let provider = rustls::crypto::ring::default_provider();
+    // An error means one is already chosen.
+    let _ = provider.install_default();
+}
+
 async fn download(
     package: &Package,
     path: &Path,
     progress: &mut impl FnMut(u64),
 ) -> Result<(), InstallError> {
-    // Same choice as buse-printer. See docs/decisions.md.
-    #[expect(deprecated)]
-    let provider = rustls::crypto::ring::default_provider();
-    // An error means a provider is already installed, which is just as good.
-    let _ = provider.install_default();
+    use_ring();
     let client = reqwest::Client::builder()
         .https_only(true)
         .connect_timeout(Duration::from_secs(20))
