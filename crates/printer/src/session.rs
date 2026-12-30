@@ -213,20 +213,15 @@ impl Worker {
         }
 
         let mut reports = Reports::default();
-        let mut pending: Option<Pending> = None;
+        // Dropping a pending order answers `Unconfirmed`. Orders never wait for each other: a stop
+        // must leave at once.
+        let mut pending: Vec<Pending> = Vec::new();
         let mut silence = Instant::now() + SILENCE_LIMIT;
         loop {
-            let answer_deadline = pending
-                .as_ref()
-                .map_or_else(|| Instant::now() + SILENCE_LIMIT, |order| order.deadline);
+            let next_deadline = pending.iter().map(|order| order.deadline).min();
             tokio::select! {
                 event = events.poll() => match event {
-                    Err(error) => {
-                        if let Some(pending) = pending {
-                            let _ = pending.order.reply.send(Outcome::Unconfirmed);
-                        }
-                        return error.into();
-                    }
+                    Err(error) => return error.into(),
                     Ok(Event::Incoming(Packet::SubAck(ack))) => {
                         if ack.return_codes.contains(&SubscribeReasonCode::Failure) {
                             return StatusError::Connection("subscription refused".into());
@@ -243,13 +238,12 @@ impl Worker {
                             continue;
                         };
                         silence = Instant::now() + SILENCE_LIMIT;
-                        if let Some(waiting) = pending.take() {
-                            match waiting.order.command.answer(&waiting.sequence, &message) {
-                                Some(outcome) => {
-                                    let _ = waiting.order.reply.send(outcome);
-                                }
-                                None => pending = Some(waiting),
-                            }
+                        let answered = pending.iter().enumerate().find_map(|(index, order)| {
+                            let command = &order.order.command;
+                            Some((index, command.answer(&order.sequence, &message)?))
+                        });
+                        if let Some((index, outcome)) = answered {
+                            let _ = pending.swap_remove(index).order.reply.send(outcome);
                         }
                         if let Some(state) = reports.apply(&message) {
                             self.publisher.send_modify(|update| {
@@ -261,7 +255,7 @@ impl Worker {
                     }
                     Ok(_) => {}
                 },
-                Some(order) = self.inbox.recv(), if pending.is_none() => {
+                Some(order) = self.inbox.recv() => {
                     self.sequence += 1;
                     let sequence = self.sequence.to_string();
                     let payload = order.command.payload(&sequence).to_string();
@@ -269,16 +263,15 @@ impl Worker {
                         let _ = order.reply.send(Outcome::NotConnected);
                         continue;
                     }
-                    pending = Some(Pending {
+                    pending.push(Pending {
                         order,
                         sequence,
                         deadline: Instant::now() + ANSWER_TIMEOUT,
                     });
                 }
-                _ = sleep_until(answer_deadline), if pending.is_some() => {
-                    if let Some(pending) = pending.take() {
-                        let _ = pending.order.reply.send(Outcome::Unconfirmed);
-                    }
+                _ = sleep_until(next_deadline.unwrap_or(silence)), if next_deadline.is_some() => {
+                    let now = Instant::now();
+                    pending.retain(|order| order.deadline > now);
                 }
                 _ = sleep_until(silence) => {
                     return StatusError::Connection("no message for too long".into());

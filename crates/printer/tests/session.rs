@@ -113,6 +113,25 @@ async fn a_lost_answer_does_not_send_the_command_again() {
 }
 
 #[tokio::test]
+async fn a_command_without_an_answer_does_not_hold_back_the_next_one() {
+    let (simulator, target, tls, code) = simulator().await;
+    let session = Session::start(target, tls, code);
+    wait(&session, |update| update.link == Link::Online).await;
+    simulator.set_faults(Faults {
+        answers_lost: true,
+        ..Faults::default()
+    });
+    let began = std::time::Instant::now();
+    tokio::join!(session.send(Command::Light(false)), async {
+        tokio::time::sleep(Duration::from_millis(200)).await;
+        simulator.set_faults(Faults::default());
+        // Nothing is printing, so the simulator refuses. What matters is how fast.
+        session.send(Command::Stop).await;
+        assert!(began.elapsed() < Duration::from_secs(2));
+    });
+}
+
+#[tokio::test]
 async fn a_file_arrives_whole() {
     let (simulator, target, tls, code) = simulator().await;
     let content: Vec<u8> = (0..300_000_u32).map(|n| (n % 251) as u8).collect();
