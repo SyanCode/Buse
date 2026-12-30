@@ -13,4 +13,15 @@ export default defineConfig({
     locale: "fr-FR",
     launchOptions: { ...installed, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] },
   },
+  projects: [
+    { name: "screens", testIgnore: "performance.spec.ts" },
+    // Alone and three times: next to other tests, it would time a busy machine.
+    {
+      name: "performance",
+      testMatch: "performance.spec.ts",
+      dependencies: ["screens"],
+      workers: 1,
+      repeatEach: 3,
+    },
+  ],
 });
