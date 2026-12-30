@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="currentColor">
+  <title>Buse, serre</title>
+  <path d="M8 2h16v8H8z"/>
+  <path d="M8 12h16l-3 6h-2.500L17 23h-2l-1.500-5H11z"/>
+  <path d="M7 12c-4 5-4 11 1 17-1-5-.5-9 2-12zM25 12c4 5 4 11-1 17 1-5 .5-9-2-12z"/>
+</svg>

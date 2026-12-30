@@ -1,2 +1,5 @@
 /target
 /buse-sonde*
+node_modules/
+dist/
+test-results/

@@ -1,0 +1,22 @@
+[package]
+name = "buse-harness"
+description = "Shows the window in a plain browser, on the simulator. Never shipped."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
+buse-core = { path = "../../../../crates/core" }
+buse-slicer = { path = "../../../../crates/slicer" }
+buse-simulator = { path = "../../../../crates/simulator" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["fs", "macros", "net", "rt-multi-thread", "time"] }
+
+[lints]
+workspace = true

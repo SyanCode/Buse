@@ -128,7 +128,7 @@ pub enum Request {
     Pause,
     Resume,
     Stop,
-    DismissStop,
+    DismissAsked,
     Sticks,
 
     // History
@@ -429,7 +429,7 @@ impl App {
             Request::Pause => self.pause().await?,
             Request::Resume => self.resume().await?,
             Request::Stop => self.stop().await?,
-            Request::DismissStop => self.state().asked = None,
+            Request::DismissAsked => self.state().asked = None,
             Request::Sticks => self.sticks()?,
 
             Request::Judge {

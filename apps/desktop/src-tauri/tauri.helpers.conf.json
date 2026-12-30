@@ -1,0 +1,4 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": { "externalBin": ["helpers/buse-mcp", "helpers/buse-browser"] }
+}
