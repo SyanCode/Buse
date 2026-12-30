@@ -1,6 +1,33 @@
 # Plan de Buse
 
-Rédigé le 30 décembre 2026, avant la première ligne de code. Rien ici n'a encore été testé sur l'A1 mini. Les faits marqués « à confirmer » viennent de projets tiers.
+## État au 30 décembre 2026
+
+Syan ne peut pas encore tester et a demandé une version aboutie. Les étapes 1 à 7 ont donc été construites à la suite. **Rien n'a été testé sur l'A1 mini.**
+
+| Étape | État | Testé comment |
+|---|---|---|
+| 0. Preuve | Sonde prête | Simulateur. À lancer sur la vraie machine. |
+| 1. Direction visuelle | Choix faits, à valider | [Trois polices, trois logos](design.md) |
+| 2. Suivre | Fait | Simulateur, coupures comprises |
+| 3. Préparer | Fait, sans STEP | Vrai OrcaSlicer 2.5.5. Pas comparé à son interface. |
+| 4. Imprimer | Fait | Simulateur |
+| 5. Extension | Clic droit et téléchargements récents | Chromium sous Linux, avec le vrai programme relais. Ni Firefox, ni Chrome sous Windows. |
+| 6. MCP | Fait | Vrai programme, client de test. Pas depuis l'application Claude. |
+| 7. Finitions | Fait. Installateur non signé, rien n'est publié | Voir [performance](performance.md) |
+
+### Ce qui reste à Syan
+
+1. [Le premier branchement](premier-branchement.md).
+2. Dire si la police, le logo et les écrans conviennent.
+3. Lire les conditions des sites avant tout bouton dans leurs pages.
+4. Créer une clé de signature, pour les mises à jour automatiques.
+5. Donner son accord avant toute publication.
+
+Les points incertains du protocole sont dans [protocol.md](protocol.md).
+
+---
+
+La suite est le plan d'origine, écrit avant la première ligne de code et laissé tel quel.
 
 ## 1. Ce que les références changent au cahier des charges
 
