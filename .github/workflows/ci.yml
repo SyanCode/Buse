@@ -15,17 +15,100 @@ concurrency:
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    env:
+      BUSE_ORCA: ${{ github.workspace }}/.orca
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - uses: actions/cache@v4
+        with:
+          path: .orca
+          key: orca-windows-${{ hashFiles('crates/slicer/src/engine.rs') }}
+      - run: npm ci
+        working-directory: apps/desktop
+      - run: npm run build
+        working-directory: apps/desktop
+      - run: npm test
+        working-directory: apps/desktop
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - run: cargo test --workspace --locked
+      # First, because it installs the OrcaSlicer that the other tests use.
+      - run: cargo test --locked -p buse-slicer
+      - run: cargo test --workspace --exclude buse-slicer --locked
+      - run: cargo build --locked -p buse-harness
+      - run: npx playwright install chromium
+        working-directory: apps/desktop
+      - run: npx playwright test --trace off
+        working-directory: apps/desktop
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: failed-screens
+          path: apps/desktop/test-results
+          retention-days: 7
+
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - run: npm ci
+        working-directory: apps/desktop
+      - run: tools/installer.ps1
+        shell: pwsh
+      - run: tools/measure.ps1
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: buse-windows
+          path: target/release/bundle/nsis/*.exe
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: measures-windows
+          path: target/measures
+          retention-days: 14
       - run: cargo build --release --locked --bin buse-probe
       - uses: actions/upload-artifact@v4
         with:
           name: buse-probe-windows
           path: target/release/buse-probe.exe
           retention-days: 14
+
+  extension:
+    # The browser finds the helper through a folder here, and through the registry on Windows.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - run: npm ci
+        working-directory: apps/desktop
+      - run: npm run build
+        working-directory: apps/desktop
+      - run: cargo build --locked -p buse-harness -p buse-mcp
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/desktop
+      - run: npx playwright test extension --trace off
+        working-directory: apps/desktop
