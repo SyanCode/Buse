@@ -1,11 +1,12 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { test as base, expect, type Page } from "@playwright/test";
+import { test as base, expect, type Page, type TestInfo } from "@playwright/test";
 
-const ROOT = path.resolve(import.meta.dirname, "../../..");
+export const ROOT = path.resolve(import.meta.dirname, "../../..");
 const EXE = process.platform === "win32" ? ".exe" : "";
-const HARNESS = path.join(ROOT, "target/debug", `buse-harness${EXE}`);
+export const program = (name: string) => path.join(ROOT, "target/debug", name + EXE);
+const HARNESS = program("buse-harness");
 const FIRST_PORT = 47300;
 /** Slicing for real needs OrcaSlicer: `BUSE_ORCA` says where it is. */
 export const ORCA = process.env.BUSE_ORCA;
@@ -158,24 +159,31 @@ export class Buse {
   }
 }
 
+/** Starts the core. `relay` is the folder where the browser helper finds it. */
+export async function startCore(info: TestInfo, relay?: string) {
+  const port = FIRST_PORT + info.parallelIndex * 100 + (info.workerIndex % 100);
+  const window = path.join(import.meta.dirname, "../dist");
+  const program = spawn(HARNESS, [String(port), window, ...(ORCA ? [ORCA] : [])], {
+    stdio: ["ignore", "pipe", "inherit"],
+    env: relay ? { ...process.env, BUSE_RELAY: relay } : process.env,
+  });
+  await new Promise<void>((resolve, reject) => {
+    program.stdout.once("data", () => resolve());
+    program.once("exit", (code) => reject(new Error(`the harness stopped: ${code}`)));
+    program.once("error", reject);
+  });
+  program.removeAllListeners("exit");
+  return { address: `http://127.0.0.1:${port}`, stop: () => program.kill() };
+}
+
 export const test = base.extend<{ buse: Buse }>({
   buse: async ({ page }, use, info) => {
-    const port = FIRST_PORT + info.parallelIndex * 100 + (info.workerIndex % 100);
-    const window = path.join(import.meta.dirname, "../dist");
-    const program: ChildProcess = spawn(HARNESS, [String(port), window, ...(ORCA ? [ORCA] : [])], {
-      stdio: ["ignore", "pipe", "inherit"],
-    });
-    await new Promise<void>((resolve, reject) => {
-      program.stdout!.once("data", () => resolve());
-      program.once("exit", (code) => reject(new Error(`the harness stopped: ${code}`)));
-      program.once("error", reject);
-    });
+    const core = await startCore(info);
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(String(error)));
     await page.addInitScript(bridge);
-    await use(new Buse(page, `http://127.0.0.1:${port}`));
-    program.removeAllListeners("exit");
-    program.kill();
+    await use(new Buse(page, core.address));
+    core.stop();
     expect(errors).toEqual([]);
   },
 });

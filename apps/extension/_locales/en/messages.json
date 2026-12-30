@@ -1,0 +1,50 @@
+{
+  "description": {
+    "message": "Opens the 3D models you download in Buse."
+  },
+  "open": {
+    "message": "Open in Buse"
+  },
+  "openShort": {
+    "message": "Open"
+  },
+  "recent": {
+    "message": "Downloaded 3D models"
+  },
+  "nothing": {
+    "message": "None yet."
+  },
+  "help": {
+    "message": "Right-click a link to an STL, 3MF or OBJ file, then “Open in Buse”. Check the licence on the page of the model."
+  },
+  "errorNotLinked": {
+    "message": "Buse is not installed, or has not allowed this browser yet. In Buse, open Settings, then Browser."
+  },
+  "errorClosed": {
+    "message": "Buse did not open. Start it, then try again."
+  },
+  "errorDownload": {
+    "message": "The download failed. Download the file from the page, then open it here."
+  },
+  "errorNotFound": {
+    "message": "This file cannot be found."
+  },
+  "errorFormat": {
+    "message": "Buse opens STL, 3MF and OBJ files."
+  },
+  "errorSliced": {
+    "message": "This file is already sliced. Buse needs the 3D model."
+  },
+  "errorTooBig": {
+    "message": "This file is too large for Buse."
+  },
+  "errorUnreadable": {
+    "message": "This file is damaged or is not a 3D model."
+  },
+  "errorEmpty": {
+    "message": "This file contains no part."
+  },
+  "errorOther": {
+    "message": "Buse could not open this file."
+  }
+}

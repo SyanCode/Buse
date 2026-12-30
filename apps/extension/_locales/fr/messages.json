@@ -1,0 +1,50 @@
+{
+  "description": {
+    "message": "Ouvre dans Buse les modèles 3D que tu télécharges."
+  },
+  "open": {
+    "message": "Ouvrir dans Buse"
+  },
+  "openShort": {
+    "message": "Ouvrir"
+  },
+  "recent": {
+    "message": "Modèles 3D téléchargés"
+  },
+  "nothing": {
+    "message": "Aucun pour l’instant."
+  },
+  "help": {
+    "message": "Clic droit sur un lien vers un fichier STL, 3MF ou OBJ : « Ouvrir dans Buse ». Vérifie la licence sur la page du modèle."
+  },
+  "errorNotLinked": {
+    "message": "Buse n’est pas installé, ou n’a pas encore autorisé ce navigateur. Dans Buse, ouvre Réglages, puis Navigateur."
+  },
+  "errorClosed": {
+    "message": "Buse ne s’est pas ouvert. Lance-le, puis réessaie."
+  },
+  "errorDownload": {
+    "message": "Le téléchargement a échoué. Télécharge le fichier depuis la page, puis ouvre-le ici."
+  },
+  "errorNotFound": {
+    "message": "Ce fichier est introuvable."
+  },
+  "errorFormat": {
+    "message": "Buse ouvre les fichiers STL, 3MF et OBJ."
+  },
+  "errorSliced": {
+    "message": "Ce fichier est déjà découpé. Buse a besoin du modèle 3D."
+  },
+  "errorTooBig": {
+    "message": "Ce fichier est trop lourd pour Buse."
+  },
+  "errorUnreadable": {
+    "message": "Ce fichier est abîmé ou n’est pas un modèle 3D."
+  },
+  "errorEmpty": {
+    "message": "Ce fichier ne contient aucune pièce."
+  },
+  "errorOther": {
+    "message": "Buse n’a pas pu ouvrir ce fichier."
+  }
+}

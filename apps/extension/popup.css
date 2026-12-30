@@ -1,0 +1,85 @@
+:root {
+  --surface: #ffffff;
+  --line: #d8d9d4;
+  --edge: #7a8083;
+  --ink: #1d1f21;
+  --quiet: #565b5e;
+  --bad: #a8261d;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #1f2224;
+    --line: #363b3e;
+    --edge: #8b9296;
+    --ink: #ececea;
+    --quiet: #b0b5b8;
+    --bad: #ff9d92;
+  }
+}
+
+body {
+  width: 320px;
+  margin: 0;
+  padding: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 14px / 20px system-ui, sans-serif;
+}
+
+h1 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  border-top: 1px solid var(--line);
+}
+
+span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button {
+  padding: 4px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+#problem {
+  margin: 0 0 16px;
+  padding: 12px;
+  border: 1px solid var(--bad);
+  border-radius: 4px;
+}
+
+#help {
+  margin: 8px 0 0;
+  color: var(--quiet);
+  font-size: 12px;
+  line-height: 18px;
+}

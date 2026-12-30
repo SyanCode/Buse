@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Buse",
+  "version": "0.1.0",
+  "description": "__MSG_description__",
+  "default_locale": "en",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwDcecC/1KZHuIODVeUpMWVSs2QJUliolymqtmjtUTQWNTj4UyF+cG4nqf21nxFITXZqM8GuySJkprPdrud4OYbr97jTN21AXhe6vmQN/s9OstTEMuFSLFZbxDHe3iriMNMygGTmEtPlI5G1ogNi4+I4o10TAELxRAi0S1bLgEq+T7CKjfx3xFNs/Qopnshd6AdqeZpQ6cqwD43fvy6Wv30vg6G18BQNq4z9G6mINIZzL+rnMyblSN/pX0QXNxwOYRXErFc1fLXf+ZQicRdWIw/4K8tshKAS0yRHg/pdisKBedVa5WGWKf94gFKumrWjSa5koMwbyAYwQHPsZM4rgYwIDAQAB",
+  "homepage_url": "https://github.com/SyanCode/Buse",
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "permissions": ["contextMenus", "downloads", "nativeMessaging", "storage"],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"],
+    "type": "module"
+  },
+  "action": { "default_popup": "popup.html", "default_title": "Buse" },
+  "minimum_chrome_version": "121",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "buse@syancode.github.io",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  }
+}

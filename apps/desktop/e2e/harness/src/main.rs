@@ -147,6 +147,11 @@ async fn main() {
         assert!(path.is_some(), "no OrcaSlicer in this folder");
         app.handle(Request::ChooseEngine { path }).await.unwrap();
     }
+    // For the test of the browser extension, which comes in by this door.
+    if let Some(folder) = std::env::var_os("BUSE_RELAY") {
+        let app = app.clone();
+        tokio::spawn(async move { buse_core::relay::serve(app, &PathBuf::from(folder)).await });
+    }
     let router = Router::new()
         .route("/invoke/{name}", post(command))
         .route("/changes/{seen}", get(changes))
