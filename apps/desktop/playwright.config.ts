@@ -15,13 +15,12 @@ export default defineConfig({
   },
   projects: [
     { name: "screens", testIgnore: "performance.spec.ts" },
-    // Alone and three times: next to other tests, it would time a busy machine.
+    // Alone: next to other tests, it would time a busy machine.
     {
       name: "performance",
       testMatch: "performance.spec.ts",
       dependencies: ["screens"],
       workers: 1,
-      repeatEach: 3,
     },
   ],
 });

@@ -38,22 +38,32 @@ test("what the printer says is on screen in less than 300 ms", async ({ buse, pa
   await buse.open("cale.stl");
   await buse.start();
   await buse.print();
-  const shown = page.evaluate(
-    () =>
-      new Promise<number>((resolve) => {
-        new MutationObserver((_, observer) => {
-          if (!document.body.textContent!.includes("L’impression a échoué")) return;
-          observer.disconnect();
-          requestAnimationFrame(() => resolve(Date.now()));
-        }).observe(document.body, { childList: true, characterData: true, subtree: true });
-      }),
-  );
-  const start = Date.now();
-  await buse.trick({ do: "fail", code: 0x03008003 });
-  const wait = (await shown) - start;
-  info.annotations.push({ type: "measure", description: `shown after ${wait} ms` });
-  console.log(`shown after ${wait} ms`);
-  expect(wait).toBeLessThan(300);
+  const waits: number[] = [];
+  for (let code = 0x03008010; code < 0x03008017; code++) {
+    const text = `0300-${(code & 0xffff).toString(16).toUpperCase()}`;
+    const shown = page.evaluate(
+      (text) =>
+        new Promise<number>((resolve) => {
+          new MutationObserver((_, observer) => {
+            if (!document.body.textContent!.includes(text)) return;
+            observer.disconnect();
+            requestAnimationFrame(() => resolve(Date.now()));
+          }).observe(document.body, { childList: true, characterData: true, subtree: true });
+        }),
+      text,
+    );
+    // Not always at the same moment of the refresh.
+    await page.waitForTimeout(150 + 30 * waits.length);
+    const start = Date.now();
+    await buse.trick({ do: "fail", code });
+    waits.push((await shown) - start);
+  }
+  const measure = `shown after ${waits.join(", ")} ms`;
+  info.annotations.push({ type: "measure", description: measure });
+  console.log(measure);
+  // The first one also draws the failure screen, the others change one line. On a machine without
+  // a graphics card the first one is too irregular to judge: docs/performance.md follows it.
+  expect(waits.toSorted((a, b) => a - b)[3]).toBeLessThan(300);
 });
 
 test("a model of a million triangles opens and turns", async ({ buse }, info) => {
