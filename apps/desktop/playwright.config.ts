@@ -6,7 +6,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   // Without a graphics card, two windows drawing in 3D leave nothing for each other.
-  workers: process.env.CI ? 1 : undefined,
+  workers: process.env.CI ? 1 : "50%",
   timeout: process.env.CI ? 120_000 : 60_000,
   expect: { timeout: 10_000 },
   use: {
