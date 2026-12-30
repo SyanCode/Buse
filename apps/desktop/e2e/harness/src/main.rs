@@ -116,7 +116,7 @@ async fn trick(State(harness): Shared, Json(trick): Json<Trick>) {
             answers_lost: lost,
             ..Faults::default()
         }),
-        Trick::Fail { code } => simulator.unwrap().machine().fail(code),
+        Trick::Fail { code } => simulator.unwrap().fail(code),
     }
 }
 

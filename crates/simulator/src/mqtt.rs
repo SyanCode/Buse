@@ -72,6 +72,7 @@ pub async fn serve(stream: Stream, shared: &Shared) -> io::Result<()> {
         let serial = &shared.options.serial;
         let mut known: Option<Value> = None;
         let mut clock = tokio::time::interval(shared.options.layer / 4);
+        let mut news = shared.news.subscribe();
         loop {
             tokio::select! {
                 packet = inbox.recv() => {
@@ -102,6 +103,7 @@ pub async fn serve(stream: Stream, shared: &Shared) -> io::Result<()> {
                     }
                     writer.flush().await?;
                 }
+                Ok(()) = news.changed() => clock.reset_immediately(),
                 _ = clock.tick(), if known.is_some() => {
                     let now = shared.machine().report();
                     let mut update = changes(known.as_ref().unwrap_or(&Value::Null), &now);

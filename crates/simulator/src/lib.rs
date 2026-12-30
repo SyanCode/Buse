@@ -64,6 +64,8 @@ pub(crate) struct Shared {
     pub options: Options,
     pub machine: Mutex<Machine>,
     pub faults: watch::Sender<Faults>,
+    /// Told when something happened that a printer reports at once.
+    pub news: watch::Sender<()>,
     /// Everything clients sent after a successful handshake.
     pub received: Mutex<Vec<String>>,
     pub acceptor: TlsAcceptor,
@@ -108,6 +110,7 @@ impl Simulator {
             options,
             machine: Mutex::default(),
             faults: watch::Sender::new(Faults::default()),
+            news: watch::Sender::new(()),
             received: Mutex::default(),
             acceptor,
         });
@@ -156,6 +159,12 @@ impl Simulator {
 
     pub fn machine(&self) -> MutexGuard<'_, Machine> {
         self.shared.machine()
+    }
+
+    /// Stops the print with this error, and reports it without waiting for the next report.
+    pub fn fail(&self, error: u32) {
+        self.machine().fail(error);
+        self.shared.news.send_replace(());
     }
 }
 

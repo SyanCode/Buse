@@ -69,7 +69,8 @@ function bridge() {
       if (news.revision !== revision) tell("view", news.view);
       if (news.picture !== null && news.picture !== picture) tell("picture", null);
       ({ revision, picture } = news);
-      await new Promise((resume) => setTimeout(resume, 30));
+      // The same rhythm as the application.
+      await new Promise((resume) => setTimeout(resume, 100));
     }
   };
   addEventListener("load", () => void follow().catch(() => undefined));

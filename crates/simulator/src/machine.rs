@@ -94,7 +94,7 @@ impl Machine {
     }
 
     /// Makes the running print fail.
-    pub fn fail(&mut self, error: u32) {
+    pub(crate) fn fail(&mut self, error: u32) {
         self.state = "FAILED";
         self.error = error;
     }
