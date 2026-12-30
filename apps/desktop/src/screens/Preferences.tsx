@@ -86,7 +86,9 @@ export function Preferences() {
           <>
             <p>{t.prefs.extensionSteps}</p>
             <pre>{links.extension}</pre>
-            <CopyButton text={links.extension} />
+            <div className="row">
+              <CopyButton text={links.extension} />
+            </div>
           </>
         )}
       </section>
@@ -103,7 +105,9 @@ export function Preferences() {
           <>
             <p>{t.prefs.assistantConfig}</p>
             <pre>{config}</pre>
-            <CopyButton text={config} />
+            <div className="row">
+              <CopyButton text={config} />
+            </div>
           </>
         ) : (
           links && <p className="hint">{t.prefs.assistantMissing}</p>

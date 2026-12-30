@@ -167,7 +167,8 @@ struct Door {
     token: String,
 }
 
-/// The folder where the application keeps its data.
+/// The folder where the application keeps its data. On Windows it must not be `Buse`: the program
+/// itself is installed there.
 pub fn data_folder() -> Option<PathBuf> {
     let from = |name| std::env::var_os(name).map(PathBuf::from);
     let base = if cfg!(windows) {
@@ -178,7 +179,7 @@ pub fn data_folder() -> Option<PathBuf> {
         from("XDG_DATA_HOME").or_else(|| from("HOME").map(|home| home.join(".local/share")))
     };
     base.filter(|base| base.is_absolute())
-        .map(|base| base.join("Buse"))
+        .map(|base| base.join("io.github.syancode.buse"))
 }
 
 fn door_path(folder: &Path) -> PathBuf {

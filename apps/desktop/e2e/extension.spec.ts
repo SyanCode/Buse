@@ -17,7 +17,7 @@ const test = base.extend<{ linked: boolean; world: World }>({
   world: async ({ linked }, use, info) => {
     const home = info.outputPath("home");
     const profile = info.outputPath("profile");
-    const relay = path.join(home, "Buse");
+    const relay = path.join(home, HOST);
     await fs.mkdir(relay, { recursive: true });
     const core = await startCore(info, relay);
     if (linked) {
