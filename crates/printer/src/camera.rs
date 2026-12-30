@@ -1,10 +1,12 @@
-//! Takes one picture with the printer's camera.
+//! Takes pictures with the printer's camera.
 
 use std::io;
 use std::time::Duration;
 
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::TcpStream;
 use tokio::time::timeout;
+use tokio_rustls::client::TlsStream;
 use zeroize::Zeroizing;
 
 use crate::access_code::AccessCode;
@@ -26,39 +28,56 @@ fn login(code: &AccessCode) -> Zeroizing<[u8; LOGIN_SIZE]> {
     packet
 }
 
-pub async fn take_picture(
-    target: &Target,
-    tls: &PrinterTls,
-    code: &AccessCode,
-) -> io::Result<Vec<u8>> {
-    let mut stream = tls.connect(target, target.ports.camera).await?;
-    let exchange = async {
+/// An open camera. The printer sends pictures until it is dropped.
+pub struct Camera {
+    stream: TlsStream<TcpStream>,
+}
+
+impl Camera {
+    pub async fn open(target: &Target, tls: &PrinterTls, code: &AccessCode) -> io::Result<Self> {
+        let mut stream = tls.connect(target, target.ports.camera).await?;
         stream.write_all(&login(code)[..]).await?;
         stream.flush().await?;
+        Ok(Self { stream })
+    }
+
+    /// Waits for the next JPEG picture.
+    pub async fn next(&mut self) -> io::Result<Vec<u8>> {
+        match timeout(PICTURE_TIMEOUT, self.read()).await {
+            Ok(Err(error)) if error.kind() == io::ErrorKind::UnexpectedEof => Err(io::Error::new(
+                error.kind(),
+                "la caméra a fermé la connexion avant d'envoyer une image",
+            )),
+            Ok(result) => result,
+            Err(_) => Err(io::Error::new(
+                io::ErrorKind::TimedOut,
+                "la caméra n'a pas envoyé d'image à temps",
+            )),
+        }
+    }
+
+    async fn read(&mut self) -> io::Result<Vec<u8>> {
         let mut header = [0; HEADER_SIZE];
-        stream.read_exact(&mut header).await?;
+        self.stream.read_exact(&mut header).await?;
         let size = u32::from_le_bytes([header[0], header[1], header[2], header[3]]) as usize;
         if size == 0 || size > MAX_PICTURE {
             return Err(invalid("taille d'image inattendue"));
         }
         let mut picture = vec![0; size];
-        stream.read_exact(&mut picture).await?;
+        self.stream.read_exact(&mut picture).await?;
         if !picture.starts_with(&[0xff, 0xd8]) || !picture.ends_with(&[0xff, 0xd9]) {
             return Err(invalid("les données reçues ne sont pas une image JPEG"));
         }
         Ok(picture)
-    };
-    match timeout(PICTURE_TIMEOUT, exchange).await {
-        Ok(Err(error)) if error.kind() == io::ErrorKind::UnexpectedEof => Err(io::Error::new(
-            error.kind(),
-            "la caméra a fermé la connexion avant d'envoyer une image",
-        )),
-        Ok(result) => result,
-        Err(_) => Err(io::Error::new(
-            io::ErrorKind::TimedOut,
-            "la caméra n'a pas envoyé d'image à temps",
-        )),
     }
+}
+
+pub async fn take_picture(
+    target: &Target,
+    tls: &PrinterTls,
+    code: &AccessCode,
+) -> io::Result<Vec<u8>> {
+    Camera::open(target, tls, code).await?.next().await
 }
 
 fn invalid(detail: &str) -> io::Error {

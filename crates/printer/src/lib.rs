@@ -1,14 +1,17 @@
 //! Talks to the printer over the local network.
 //!
-//! For now this crate can only read. The two MQTT requests it is able to send are listed in
-//! [`status::ReadRequest`].
+//! Everything it can ask for is listed in [`status::ReadRequest`] and [`command::Command`]. This
+//! crate only knows the protocol: whether a print may start is decided in `buse-core`.
 
 pub mod access_code;
 pub mod camera;
+pub mod command;
 pub mod discovery;
 pub mod files;
 pub mod probe;
 pub mod redact;
+pub mod session;
+pub mod state;
 pub mod status;
 pub mod tls;
 

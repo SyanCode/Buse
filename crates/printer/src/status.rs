@@ -7,6 +7,7 @@ use rumqttc::{
     AsyncClient, ConnectReturnCode, ConnectionError, Event, MqttOptions, Packet, QoS,
     TlsConfiguration, Transport,
 };
+use serde::Serialize;
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
 use tokio::time::{Instant, timeout_at};
@@ -16,7 +17,7 @@ use crate::tls::PrinterTls;
 use crate::{Target, USER};
 
 /// A full report is far larger than the client's default limit of 10 KB.
-const MAX_MESSAGE: usize = 1024 * 1024;
+pub(crate) const MAX_MESSAGE: usize = 1024 * 1024;
 
 /// Everything this program can ask a printer. Neither request changes anything on the machine.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -113,7 +114,8 @@ pub async fn record(
     Ok(())
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub enum DeveloperMode {
     LooksOn,
     LooksOff,
@@ -164,7 +166,7 @@ impl Snapshot {
 
 /// `fun` is a set of flags in hexadecimal. Bit 29 is said to mean "commands must be signed", which
 /// developer mode turns off. To be confirmed on the printer.
-fn developer_mode(fun: Option<&Value>) -> DeveloperMode {
+pub(crate) fn developer_mode(fun: Option<&Value>) -> DeveloperMode {
     const SIGNATURE_REQUIRED: u64 = 1 << 29;
     let flags = fun
         .and_then(Value::as_str)
