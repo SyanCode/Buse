@@ -18,3 +18,7 @@ all = { level = "deny", priority = -1 }
 
 [profile.dev]
 debug = "line-tables-only"
+
+# Geometry is four times slower without this, and the tests measure it.
+[profile.dev.package.buse-core]
+opt-level = 2
