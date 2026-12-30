@@ -33,8 +33,18 @@ chrome.downloads.onChanged.addListener(({ id, state }) => {
   if (state && state.current !== "in_progress") return finish(id);
 });
 
+// The end of a short download is noticed twice, at the same moment.
+const finishing = new Set();
+
 /** Runs once for each download asked from the menu, and never for the others. */
 async function finish(id) {
+  if (finishing.has(id)) return;
+  finishing.add(id);
+  await open(id);
+  finishing.delete(id);
+}
+
+async function open(id) {
   const key = `download-${id}`;
   const { [key]: page } = await chrome.storage.session.get(key);
   if (page === undefined) return;
