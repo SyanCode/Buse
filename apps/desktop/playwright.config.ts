@@ -5,10 +5,12 @@ export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  timeout: 60_000,
+  // Without a graphics card, two windows drawing in 3D leave nothing for each other.
+  workers: process.env.CI ? 1 : undefined,
+  timeout: process.env.CI ? 120_000 : 60_000,
   expect: { timeout: 10_000 },
   use: {
-    actionTimeout: 15_000,
+    actionTimeout: process.env.CI ? 30_000 : 15_000,
     viewport: { width: 1240, height: 800 },
     locale: "fr-FR",
     launchOptions: { ...installed, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] },
